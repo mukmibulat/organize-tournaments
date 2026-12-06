@@ -1,0 +1,51 @@
+from sqlalchemy import select
+
+from fastapi import APIRouter, Depends, Form
+from sqlalchemy.orm import Session
+from starlette.requests import Request
+from starlette.responses import HTMLResponse, RedirectResponse
+
+from app.auth import verify_password, create_session, delete_session
+from app.database import get_db
+from app.models.users import Users
+from app.templates import templates
+
+router = APIRouter()
+
+@router.get('/login', response_class=HTMLResponse)
+def user_login(request: Request, error: str | None = None):
+    return templates.TemplateResponse(
+        request=request,
+        name = 'login.html',
+        context= {'error': error}
+    )
+
+@router.post('/login')
+def login(
+        db: Session = Depends(get_db),
+        username: str = Form(),
+        password: str = Form(),
+):
+    user = db.scalar(select(Users).where(Users.username == username))
+    if user is None or not verify_password(password, user.password_hash):
+        return RedirectResponse('/login?error=wrong', status_code=303)
+    token = create_session(db, user)
+    response = RedirectResponse('/tournaments', status_code=303)
+    response.set_cookie('session_id', token, httponly=True)
+    return response
+
+@router.post('/logout')
+def logout(
+        request: Request,
+        db: Session = Depends(get_db),
+):
+    session_id = request.cookies.get('session_id')
+    if session_id:
+        delete_session(db, session_id)
+    response = RedirectResponse('/login', status_code=303)
+    response.delete_cookie('session_id')
+    return response
+
+
+
+

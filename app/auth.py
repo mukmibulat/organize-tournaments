@@ -40,3 +40,9 @@ def get_current_user(
     if session.expires_at <= datetime.now():
         raise AuthRequiredError
     return session.user
+
+def delete_session(db: Session, session_id: str):
+    session = db.scalar(select(Sessions).where(Sessions.session_id==session_id))
+    if session is not None:
+        db.delete(session)
+        db.commit()
