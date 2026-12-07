@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Организатор киберспортивных или любительских турниров</title>
+</head>
+<body>
+<nav>
+    <a href="/tournaments">Турниры</a>
+
+    {% if user %}
+    <p> Вы вошли как {{ user.username }} </p>
+        <form class='inline' method="post" action="/logout">
+            <button type="submit">Выйти</button>
+        </form>
+    {% endif %}
+</nav>
+{% block content %}{% endblock %}
+</body>
+</html>
