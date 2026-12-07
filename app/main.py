@@ -7,11 +7,13 @@ from app.seed import init_db
 from app.templates import templates
 
 from app.routes.auth import router as auth_router
+from app.routes.tournaments import router as tournaments_router
 
 app = FastAPI()
 
 init_db()
 app.include_router(auth_router)
+app.include_router(tournaments_router)
 
 @app.exception_handler(AuthRequiredError)
 def not_logged_in(request:Request, exc: AuthRequiredError):

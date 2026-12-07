@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1>Tournaments</h1>
+    <table border="1">
+        <tr>
+            <th>Title</th>
+            <th>Game</th>
+            <th>Status</th>
+            <th>Start Date</th>
+        </tr>
+        {% for tournament in tournaments %}
+        <tr>
+            <td>{{ tournament.title }}</td>
+            <td>{{ tournament.game }}</td>
+            <td>{{ tournament.status }}</td>
+            <td>{{ tournament.start_date }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}
