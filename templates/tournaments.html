@@ -18,4 +18,7 @@
         </tr>
         {% endfor %}
     </table>
+    {% if user.role == 'organizer' %}
+        <a href="/tournaments/new">Create new tournament</a>
+    {% endif %}
 {% endblock %}
