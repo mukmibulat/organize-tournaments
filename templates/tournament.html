@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Tournament {{ tournament.title }} info</h1>
+<ul>
+    <li>Game: {{ tournament.game }}</li>
+    <li>Start Date: {{ tournament.start_date }}</li>
+    <li>Status: {{ tournament.status }}</li>
+    <li>Organizer: {{ tournament.organizer.username }}</li>
+</ul>
+
+<h2> Team info</h2>
+    <table border="1">
+    <tr>
+        <th>Name</th>
+        <th>Tag</th>
+        <th>Is approved</th>
+    </tr>
+    {% if tournament.teams %}
+        {% for team in tournament.teams %}
+            <tr>
+                <td> {{ team.name }}</td>
+                <td> {{ team.tag }}</td>
+                <td> {{ team.is_approved }}</td>
+            </tr>
+        {% endfor %}
+    {% else %}
+        <tr>
+            <td colspan="3">Команд пока нет</td>
+        </tr>
+    {% endif %}
+    </table>
+<a href="/tournaments">Back</a>
+{% endblock %}

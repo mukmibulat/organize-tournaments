@@ -11,7 +11,7 @@
         </tr>
         {% for tournament in tournaments %}
         <tr>
-            <td>{{ tournament.title }}</td>
+            <td><a href="/tournaments/{{ tournament.id }}">{{ tournament.title }}</a></td>
             <td>{{ tournament.game }}</td>
             <td>{{ tournament.status }}</td>
             <td>{{ tournament.start_date }}</td>
