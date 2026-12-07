@@ -6,9 +6,12 @@
         <p class="error">Login or password is wrong</p>
     {% endif %}
 
+
     <form method="post" action ='/login'>
         <label> Username: <input type="text" name="username"></label><br><br>
         <label> Password: <input type="password" name="password"></label><br><br>
         <button type="submit">Sign in</button>
     </form>
+    <p>Нет аккаунта?</p>
+    <a href="/register">Register</a>
 {% endblock %}
