@@ -17,8 +17,8 @@
             <td>{{ tournament.start_date }}</td>
         </tr>
         {% endfor %}
-    </table>
+    </table><br>
     {% if user.role == 'organizer' %}
-        <a href="/tournaments/new">Create new tournament</a>
+        <a href="/tournaments/new">Добавить турнир</a>
     {% endif %}
 {% endblock %}
