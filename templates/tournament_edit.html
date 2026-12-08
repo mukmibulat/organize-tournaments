@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1>Изменение турнира</h1>
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" action="/tournaments/{{ tournament.id }}/edit"><br>
+        <label> Title: <input type="text" name="title" value="{{ tournament.title }}"></label><br><br>
+        <label> Game: <input type="text" name="game" value="{{ tournament.game }}"></label><br><br>
+        <label> Start Date: <input type="date" name="start_date" value="{{ tournament.start_date }}"></label><br><br>
+        <label> Status:
+            <select name="status">
+                <option value="open" {% if tournament.status == "open" %}selected{% endif %}>open</option>
+                <option value="ongoing" {% if tournament.status == "ongoing" %}selected{% endif %}>ongoing</option>
+                <option value="finished" {% if tournament.status == "finished" %}selected{% endif %}>finished</option>
+            </select>
+        </label><br><br>
+
+        <button type="submit">Изменить</button>
+    </form>
+<a href="/tournaments">Назад</a>
+{% endblock %}

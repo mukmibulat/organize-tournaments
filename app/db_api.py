@@ -6,3 +6,9 @@ from app.models.tournaments import Tournaments
 
 def get_tournament_by_id(db: Session, tournament_id: int):
     return db.scalar(select(Tournaments).where(Tournaments.id == tournament_id))
+
+def update_tournament_by_id(db: Session, tournament_id: int, tournament_data: dict):
+    tournament = get_tournament_by_id(db, tournament_id)
+    for key, value in tournament_data.items():
+        setattr(tournament, key, value)
+    db.commit()
