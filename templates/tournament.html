@@ -10,11 +10,11 @@
 </ul>
 
     {% if user.role == 'organizer' %}
-        <a href="/tournaments/{{ tournament.id }}/edit">Изменить информацию о турнире</a>
+        <a class="button" href="/tournaments/{{ tournament.id }}/edit">Изменить информацию о турнире</a>
     {% endif %}<br><br>
 
 <h1>Команды турнира</h1>
-    <table border="1">
+    <table>
     <tr>
         <th>Name</th>
         <th>Tag</th>
@@ -36,7 +36,7 @@
     </table><br>
     {% if user.role == 'organizer' %}
     <form method="post" action="/tournaments/{{ tournament.id }}/delete" onsubmit="return confirm('Точно удалить?')">
-        <button type="submit">Удалить турнир</button>
+        <button type="submit" class="danger">Удалить турнир</button>
     </form><br><br>
     <a href="/tournaments">Back</a>
     {% endif %}<br><br>

@@ -1,5 +1,4 @@
 from datetime import date
-from http.client import responses
 
 from fastapi import Depends, APIRouter, Form
 from sqlalchemy import select
@@ -36,10 +35,10 @@ def tournaments_new(
 def save_new_tournament(
         db: Session = Depends(get_db),
         user: Users = Depends(require_organizer),
-        title: str = Form(),
-        game: str = Form(),
-        start_date: str = Form(),
-        status: str = Form(),
+        title: str = Form(""),
+        game: str = Form(""),
+        start_date: str = Form(""),
+        status: str = Form(""),
 ):
     title = title.strip()
     game = game.strip()
@@ -103,10 +102,10 @@ def save_edit_tournament(
         tournament_id: int,
         db: Session = Depends(get_db),
         user: Users = Depends(require_organizer),
-        title: str = Form(),
-        game: str = Form(),
-        start_date: str = Form(),
-        status: str = Form(),
+        title: str = Form(""),
+        game: str = Form(""),
+        start_date: str = Form(""),
+        status: str = Form(""),
 ):
     tournament = get_tournament_by_id(db, tournament_id)
     if tournament is None:

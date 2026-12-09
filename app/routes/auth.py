@@ -24,8 +24,8 @@ def user_login(request: Request, error: str | None = None):
 @router.post('/login')
 def login(
         db: Session = Depends(get_db),
-        username: str = Form(),
-        password: str = Form(),
+        username: str = Form(""),
+        password: str = Form(""),
 ):
     user = db.scalar(select(Users).where(Users.username == username))
     if user is None or not verify_password(password, user.password_hash):
@@ -58,8 +58,8 @@ def user_register(request: Request, error: str | None = None):
 @router.post('/register')
 def register(
         db: Session = Depends(get_db),
-        username: str = Form(),
-        password: str = Form(),
+        username: str = Form(""),
+        password: str = Form(""),
         role: str = Form(),
 ):
     username = username.strip()

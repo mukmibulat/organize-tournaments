@@ -2,7 +2,7 @@
 
 {% block content %}
     <h1>Tournaments</h1>
-    <table border="1">
+    <table>
         <tr>
             <th>Title</th>
             <th>Game</th>
@@ -19,6 +19,6 @@
         {% endfor %}
     </table><br>
     {% if user.role == 'organizer' %}
-        <a href="/tournaments/new">Добавить турнир</a>
+        <a class="button" href="/tournaments/new">Добавить турнир</a>
     {% endif %}
 {% endblock %}
