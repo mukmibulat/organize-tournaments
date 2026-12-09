@@ -11,6 +11,7 @@ from app.templates import templates
 
 from app.routes.auth import router as auth_router
 from app.routes.tournaments import router as tournaments_router
+from app.routes.api import router as api_router
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -19,6 +20,7 @@ app = FastAPI()
 init_db()
 app.include_router(auth_router)
 app.include_router(tournaments_router)
+app.include_router(api_router)
 
 app.mount('/static', StaticFiles(directory=STATIC_DIR), name='static')
 

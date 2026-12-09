@@ -2,6 +2,15 @@
 
 {% block content %}
 <h1>Информация о турнире ({{ tournament.title }})</h1>
+
+{% if success %}
+    <p class="success">{{ success }}</p>
+{% endif %}
+
+{% if error %}
+    <p class="error">{{ error }}</p>
+{% endif %}
+
 <ul>
     <li>Game: {{ tournament.game }}</li>
     <li>Start Date: {{ tournament.start_date }}</li>
@@ -25,7 +34,12 @@
             <tr>
                 <td> {{ team.name }}</td>
                 <td> {{ team.tag }}</td>
-                <td> {{ team.is_approved }}</td>
+                <td id="team-{{ team.id }}">
+                    <span>{% if team.is_approved %}Подтверждена{% else %}Ожидает{% endif %}</span>
+                    {% if not team.is_approved and user.role == 'organizer' %}
+                        <button class="approve-btn" data-team-id="{{ team.id }}">Подтвердить</button>
+                    {% endif %}
+                </td>
             </tr>
         {% endfor %}
     {% else %}
@@ -34,10 +48,57 @@
         </tr>
     {% endif %}
     </table><br>
+    {% if user.role in ['captain', 'organizer'] %}
+        <h2>Подать заявку</h2>
+        <form method="post" action="/tournaments/{{ tournament.id }}/teams">
+            <label> Name: <input type="text" name="name"></label><br><br>
+            <label> Tag: <input type="text" name="tag"></label><br><br>
+            <button type="submit">Подать</button>
+        </form>
+    {% endif %}<br><br>
     {% if user.role == 'organizer' %}
     <form method="post" action="/tournaments/{{ tournament.id }}/delete" onsubmit="return confirm('Точно удалить?')">
         <button type="submit" class="danger">Удалить турнир</button>
     </form><br><br>
     <a href="/tournaments">Back</a>
     {% endif %}<br><br>
+    <div id="message"></div>
+
+    <script>
+        document.querySelectorAll('.approve-btn').forEach(function (button) {
+            button.addEventListener('click', async function () {
+                const teamId = button.dataset.teamId;
+                const message = document.getElementById('message');
+                button.disabled = true;
+
+                 try {
+                    const response = await fetch('/api/teams/' + teamId + '/approve', {method: 'POST'});
+                    const result = response.headers.get('content-type')?.includes('json') ? await response.json() : null;
+
+                   if (response.ok && result?.status === 'approved') {
+                    const cell = document.getElementById('team-' + teamId);
+                    const span = cell?.querySelector('span');
+                    if (span) {
+                        span.textContent = 'Подтверждена';
+                    }
+                    button.remove();
+                   } else {
+                    if (message) {
+                        message.textContent = result?.message || 'Ошибка при подтверждении команды';
+                        message.classList.add('error');
+                    }
+                    button.disabled = false;
+                   }
+                 } catch (error) {
+                    if (message) {
+                        message.textContent = 'Не удалось связаться с сервером';
+                        message.classList.add('error');
+                    }
+                    button.disabled = false;
+                 }
+            });
+        });
+    </script>
+
+
 {% endblock %}

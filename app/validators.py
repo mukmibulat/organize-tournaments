@@ -32,3 +32,14 @@ def validate_tournament(title: str, game: str, start_date: str, status: str):
         return 'Статусы могут быть только open, ongoin или finished'
 
     return None
+
+def validate_team(name: str, tag: str):
+    name = name.strip()
+    if len(name) < 1 or len(name) > 50:
+        return 'Длина имени должна быть от 1 до 50'
+
+    tag = tag.strip()
+    if len(tag) < 2 or len(tag) > 5:
+        return 'Длина тега от 2 до 5 включительно обе границы'
+
+    return None

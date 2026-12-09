@@ -8,13 +8,14 @@ from starlette.responses import HTMLResponse, RedirectResponse
 
 from app.auth import get_current_user
 from app.database import get_db
-from app.dependencies import require_organizer
+from app.dependencies import require_organizer, require_captain_or_organizer
 from app.exceptions import NotFoundError
+from app.models.teams import Teams
 from app.models.tournaments import Tournaments
 from app.models.users import Users
 from app.templates import templates
-from app.db_api import get_tournament_by_id, update_tournament_by_id
-from app.validators import validate_tournament
+from app.db_api import get_tournament_by_id, update_tournament_by_id, get_team_by_name
+from app.validators import validate_tournament, validate_team
 
 router = APIRouter()
 
@@ -49,11 +50,12 @@ def save_new_tournament(
     true_date = date.fromisoformat(start_date)
     db.add(Tournaments(title=title, game=game, start_date=true_date, status=status, organizer_id = user.id))
     db.commit()
-    return RedirectResponse('/tournaments', status_code=303)
+    return RedirectResponse('/tournaments?success=Турнир создан', status_code=303)
 
 @router.get('/tournaments', response_class=HTMLResponse)
 def tournaments_info(
         request: Request,
+        success: str | None = None,
         db: Session = Depends(get_db),
         user: Users = Depends(get_current_user),
 ):
@@ -61,13 +63,15 @@ def tournaments_info(
     return templates.TemplateResponse(
         request=request,
         name = 'tournaments.html',
-        context={'tournaments': tournaments, 'user': user}
+        context={'tournaments': tournaments, 'user': user, 'success': success}
     )
 
 @router.get('/tournaments/{tournament_id}', response_class=HTMLResponse)
 def tournament_info(
         tournament_id: int,
         request: Request,
+        success: str | None = None,
+        error: str | None = None,
         db: Session = Depends(get_db),
         user: Users = Depends(get_current_user),
 ):
@@ -77,7 +81,7 @@ def tournament_info(
     return templates.TemplateResponse(
         request=request,
         name = 'tournament.html',
-        context= {'tournament': tournament, 'user': user}
+        context= {'tournament': tournament, 'user': user, 'success': success, 'error': error}
     )
 
 @router.get('/tournaments/{tournament_id}/edit', response_class=HTMLResponse)
@@ -126,7 +130,7 @@ def save_edit_tournament(
     }
     update_tournament_by_id(db, tournament_id, tournament_data)
 
-    return RedirectResponse(f'/tournaments/{tournament_id}', status_code=303)
+    return RedirectResponse(f'/tournaments/{tournament_id}?success=Турнир изменен', status_code=303)
 
 @router.post('/tournaments/{tournament_id}/delete')
 def delete_tournament(
@@ -139,4 +143,35 @@ def delete_tournament(
         raise NotFoundError()
     db.delete(tournament)
     db.commit()
-    return RedirectResponse('/tournaments', status_code=303)
+    return RedirectResponse('/tournaments?success=Турнир удален', status_code=303)
+
+@router.post('/tournaments/{tournament_id}/teams')
+def show_teams(
+        tournament_id: int,
+        db: Session = Depends(get_db),
+        user: Users = Depends(require_captain_or_organizer),
+        name: str = Form(""),
+        tag: str = Form(""),
+):
+    tournament = get_tournament_by_id(db, tournament_id)
+    if tournament is None:
+        raise NotFoundError()
+
+    name = name.strip()
+    tag = tag.strip()
+
+    error = validate_team(name, tag)
+    if error:
+        return RedirectResponse(f'/tournaments/{tournament_id}?error={error}', status_code=303)
+
+    team_exists = get_team_by_name(db, tournament_id, name)
+    if team_exists:
+        return RedirectResponse(f'/tournaments/{tournament_id}?error=Такая команда уже есть', status_code=303)
+
+    team = Teams(name=name, tag=tag, tournament_id=tournament_id, captain_id = user.id)
+    db.add(team)
+    db.commit()
+
+    return RedirectResponse(f'/tournaments/{tournament_id}?success=Заявка отправлена', status_code=303)
+
+

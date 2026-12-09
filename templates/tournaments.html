@@ -2,6 +2,10 @@
 
 {% block content %}
     <h1>Tournaments</h1>
+    {% if success %}
+        <p class="success">{{ success }}</p>
+    {% endif %}
+
     <table>
         <tr>
             <th>Title</th>
