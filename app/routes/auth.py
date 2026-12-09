@@ -27,6 +27,7 @@ def login(
         username: str = Form(""),
         password: str = Form(""),
 ):
+    username = username.strip()
     user = db.scalar(select(Users).where(Users.username == username))
     if user is None or not verify_password(password, user.password_hash):
         return RedirectResponse('/login?error=wrong', status_code=303)

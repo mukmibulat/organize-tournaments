@@ -66,3 +66,6 @@ def init_db():
                 db.flush()
 
         db.commit()
+
+if __name__ == '__main__':
+    init_db()

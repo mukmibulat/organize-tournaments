@@ -29,7 +29,7 @@ def validate_tournament(title: str, game: str, start_date: str, status: str):
         return 'Неправильная дата'
 
     if status not in ('open', 'ongoing', 'finished'):
-        return 'Статусы могут быть только open, ongoin или finished'
+        return 'Статусы могут быть только open, ongoing или finished'
 
     return None
 
