@@ -9,6 +9,7 @@ from app.models.teams import Teams
 from app.models.tournaments import Tournaments
 from app.models.users import Users
 from app.models.sessions import Sessions
+from app.models.etl_run import EtlRun
 
 USERS = [
     ('organizer', hash_password('123456'), 'organizer'),

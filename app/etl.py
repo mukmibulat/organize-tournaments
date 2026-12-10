@@ -33,7 +33,7 @@ def transform_dataframe(raw: pd.DataFrame):
 
     return clean, rejected
 
-def load_teams(db: Session, teams: pd.DataFrame, tournament_id: int, user_id: int):
+def load_teams(db: Session, teams: pd.DataFrame, tournament_id: int):
     team_name = db.scalars(select(Teams.name).where(Teams.tournament_id == tournament_id)).all()
     exists_team = set(team_name)
 
@@ -45,7 +45,6 @@ def load_teams(db: Session, teams: pd.DataFrame, tournament_id: int, user_id: in
                 name=row.name,
                 tag=row.tag,
                 tournament_id=tournament_id,
-                captain_id = user_id,
             )
             for row in new.itertuples(index=False)
         ]
@@ -83,7 +82,7 @@ def run_etl(db: Session, path: Path, tournament_id: int, user_id: int):
                 columns=["name", "tag"],
             )
         )
-        load_teams(db, clean, tournament_id, user_id)
+        load_teams(db, clean, tournament_id)
         finish_run(db, run, len(rows), len(rejected))
     except Exception as e:
         fail_run(db, run, e)

@@ -29,16 +29,18 @@
 
     <h2>Запустить загрузку</h2>
         <form method="post" action="/etl/run">
+            <label>Источник:
             <select name="source">
                 {% for s in sources %}
                 <option value="{{ s }}">{{ s }}</option>
                 {% endfor %}
-            </select>
+            </select></label><br><br>
+            <label>Турнир:
             <select name="tournament_id">
                 {% for t in tournaments %}
                 <option value="{{ t.id }}">{{ t.title }}</option>
                 {% endfor %}
-            </select>
+            </select></label>
             <button type="submit">Запустить</button>
         </form>
 
