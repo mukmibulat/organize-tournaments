@@ -30,5 +30,5 @@ def test_validate_team():
         ('      bobchik       ', '545454', 'guest'),
     ]
 )
-def test_validate_registration(username, password, role):
+def test_for_example_validate_registration(username, password, role):
     assert validate_registration(username, password, role) is None
