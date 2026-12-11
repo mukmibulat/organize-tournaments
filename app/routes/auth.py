@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, RedirectResponse
 
-from app.auth import verify_password, create_session, delete_session, hash_password
+from app.auth import verify_password, create_session, delete_session, hash_password, SESSION_LIFETIME
 from app.database import get_db
 from app.models.users import Users
 from app.templates import templates
@@ -33,7 +33,7 @@ def login(
         return RedirectResponse('/login?error=wrong', status_code=303)
     token = create_session(db, user)
     response = RedirectResponse('/tournaments', status_code=303)
-    response.set_cookie('session_id', token, httponly=True)
+    response.set_cookie('session_id', token, max_age=int(SESSION_LIFETIME.total_seconds()), httponly=True, samesite="lax")
     return response
 
 @router.post('/logout')
