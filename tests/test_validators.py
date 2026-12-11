@@ -1,3 +1,5 @@
+import pytest
+
 from app.validators import validate_registration, validate_tournament, validate_team
 
 
@@ -20,3 +22,13 @@ def test_validate_team():
     assert validate_team('', 'NIP') is not None
     assert validate_team('Astralis', 'A') is not None
     assert validate_team('Astralis', 'Astralis') is not None
+
+@pytest.mark.parametrize(
+    "username, password, role",
+    [
+        ('bobchik', '123456', 'guest'),
+        ('      bobchik       ', '545454', 'guest'),
+    ]
+)
+def test_validate_registration(username, password, role):
+    assert validate_registration(username, password, role) is None

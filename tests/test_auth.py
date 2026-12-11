@@ -8,8 +8,8 @@ from app.models.users import Users
 
 def test_hash_and_verify_password():
     password_hash = hash_password("123456")
-    assert verify_password('123456', password_hash) == True
-    assert verify_password('wrong', password_hash) == False
+    assert verify_password('123456', password_hash)
+    assert not verify_password('wrong', password_hash)
 
 def test_require_organizer_reject_captain():
     captain = Users(username='cap', password_hash='c', role='captain')
